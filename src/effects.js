@@ -162,13 +162,13 @@ function initTrail(paused) {
 }
 
 // Clockwise subpaths unite the expanding pool and round-ended rivulets.
-function paintFrames(x,y){
+function paintPath(x,y){
   const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+10;
   const drops=Array.from({length:Math.ceil(innerWidth/54)},(_,i)=>({
     cx:26+i*54,w:11+7*Math.cos(i*7.51),speed:.33+.42*Math.sin(2.13*i)**2
   }));
-  return Array.from({length:49},(_,i)=>{
-    const t=i/48,r=.01+radius*t**1.45;
+  return t=>{
+    const r=.01+radius*t**1.45;
     let path='M '+(x-r)+' '+y+' a '+r+' '+r+' 0 1 1 '+2*r+' 0 a '+r+' '+r+' 0 1 1 '+(-2*r)+' 0 Z ';
     for(const {cx,w,speed} of drops){
       const d=Math.abs(cx-x);
@@ -183,20 +183,84 @@ function paintFrames(x,y){
         ' V '+bottom+' a '+width+' '+width+' 0 0 1 '+(-2*width)+' 0'+
         ' V '+(base+neck)+' Q '+left+' '+base+' '+(left-neck)+' '+(base-neck)+' Z ';
     }
-    return {clipPath:'path("'+path+'")'};
-  });
+    return path;
+  };
+}
+
+// Touch browsers can skip viewport snapshots or lack pseudo-element animations.
+let finishWash;
+function mobileWash(x,y,apply){
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  if(!ctx) return apply();
+  const width=innerWidth,height=innerHeight;
+  const scale=Math.min(devicePixelRatio,2);
+  canvas.width=width*scale;
+  canvas.height=height*scale;
+  ctx.scale(scale,scale);
+  canvas.setAttribute('aria-hidden','true');
+  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647';
+  const light=root.dataset.theme==='dark';
+  const gradient=ctx.createLinearGradient(x,y,0,height);
+  gradient.addColorStop(0,light?'#faf8ff':'#101831');
+  gradient.addColorStop(.65,light?'#c6dfff':'#334b80');
+  gradient.addColorStop(1,light?'#d9ccff':'#54468c');
+  ctx.fillStyle=gradient;
+  const spill=root.dataset.spill==='on' && paintPath(x,y);
+  const duration=spill?950:650;
+  const radius=Math.hypot(Math.max(x,width-x),Math.max(y,height-y))+10;
+  let start,frame,switched=false;
+  function switchOnce(){
+    if(switched) return;
+    switched=true;
+    apply();
+  }
+  finishWash=()=>{
+    cancelAnimationFrame(frame);
+    switchOnce();
+    canvas.remove();
+    finishWash=null;
+  };
+  function draw(now){
+    start??=now;
+    const elapsed=now-start;
+    if(elapsed>=duration+300 || document.body.classList.contains('motion-paused')) return finishWash();
+    if(elapsed<duration || !switched){
+      const t=1-(1-Math.min(1,elapsed/duration))**2;
+      ctx.clearRect(0,0,width,height);
+      if(spill) ctx.fill(new Path2D(spill(t)));
+      else {
+        ctx.beginPath();
+        ctx.arc(x,y,radius*t,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+    if(elapsed>=duration){
+      switchOnce();
+      canvas.style.opacity=1-(elapsed-duration)/300;
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  document.body.append(canvas);
+  frame=requestAnimationFrame(draw);
 }
 
 export function changeTheme(button,apply,paused) {
-  if(!document.startViewTransition||paused) return apply();
+  finishWash?.();
+  if(paused) return apply();
   const rect=button.getBoundingClientRect();
   const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  if(!document.startViewTransition || matchMedia('(pointer: coarse), (max-width: 768px)').matches){
+    return mobileWash(x,y,apply);
+  }
   root.style.setProperty('--origin-x',x+'px');
   root.style.setProperty('--origin-y',y+'px');
   const transition=document.startViewTransition(apply);
   if(root.dataset.spill==='on'){
     transition.ready.then(()=>{
-      root.animate(paintFrames(x,y),{duration:1200,easing:'cubic-bezier(.32,.05,.34,1)',pseudoElement:'::view-transition-new(root)'});
+      const path=paintPath(x,y);
+      const frames=Array.from({length:49},(_,i)=>({clipPath:'path("'+path(i/48)+'")'}));
+      root.animate(frames,{duration:1200,easing:'cubic-bezier(.32,.05,.34,1)',pseudoElement:'::view-transition-new(root)'});
     }).catch(()=>{ /* A newer theme switch can skip the transition. */ });
   }
 }
