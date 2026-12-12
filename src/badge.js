@@ -82,17 +82,30 @@ function deviceTilt(host,paused) {
   const label=button.querySelector('span');
   const status=host.querySelector('.tilt-status');
   const sensor=window.DeviceOrientationEvent;
-  if(!sensor && isSecureContext) return tilt;
+  if(!sensor || !isSecureContext) return tilt;
   button.hidden=false;
-  let enabled=false,reading=false,zero,timeout,notice;
-  function message(text) {
-    clearTimeout(notice);
-    status.textContent=text;
-    notice=setTimeout(()=>status.textContent='',4600);
+  const needsTap=typeof sensor.requestPermission==='function';
+  let inView=false,reading=false,pending=false,ready=false,disabled=false,zero,timeout;
+  let error='';
+  try { disabled=localStorage.getItem('hicarl-tilt')==='off'; } catch {}
+  function remember(value) {
+    disabled=!value;
+    try { localStorage.setItem('hicarl-tilt',value?'on':'off'); } catch {}
+  }
+  function display() {
+    const active=ready && !disabled && !paused();
+    button.disabled=paused() || pending;
+    button.setAttribute('aria-pressed',String(active));
+    label.textContent=paused()?'Tilt paused':active?'Tilt on':pending?'Allow tilt':'Enable tilt';
+    status.textContent=paused()?'Resume motion to try device tilt.':error ||
+      (active?'Tilt your device to swing the badge.':
+       pending?'Allow motion access to swing the badge.':
+       'Tap Enable tilt, then gently tilt your device to swing the badge.');
   }
   function orient(event) {
     if(!Number.isFinite(event.gamma)||!Number.isFinite(event.beta)) return;
     clearTimeout(timeout);
+    if(!ready){ready=true;error='';display()}
     const angle=screen.orientation?.angle ?? window.orientation ?? 0;
     const {gamma,beta}=event;
     if(!zero || zero.angle!==angle) zero={gamma,beta,angle};
@@ -104,10 +117,9 @@ function deviceTilt(host,paused) {
   }
   const origin=new THREE.Vector2();
   function sync(){
-    const active=enabled && !paused() && !document.hidden;
-    button.disabled=paused();
-    button.setAttribute('aria-pressed',String(active));
-    label.textContent=paused()?'Tilt paused':active?'Tilt on':'Enable tilt';
+    // A passive listener also works when permission was granted on an earlier visit.
+    const active=inView && !disabled && !paused() && !document.hidden && !error;
+    display();
     if(active===reading) return;
     reading=active;
     zero=null;
@@ -115,27 +127,47 @@ function deviceTilt(host,paused) {
     clearTimeout(timeout);
     if(!active) return window.removeEventListener('deviceorientation',orient);
     window.addEventListener('deviceorientation',orient);
+    if(!needsTap || ready) watchForData();
+  }
+  function watchForData(){
+    clearTimeout(timeout);
     timeout=setTimeout(()=>{
-      enabled=false;
+      ready=false;
+      error='No tilt data received. You can still drag the badge.';
       sync();
-      message('No tilt data received. You can still drag the badge.');
-    },3500);
+    },4500);
   }
   button.onclick=async()=>{
-    if(enabled){enabled=false;sync();return}
-    if(!isSecureContext) return message('Open the site over HTTPS to use tilt.');
-    button.disabled=true;
-    try {
-      if(typeof sensor.requestPermission==='function' && await sensor.requestPermission()!=='granted') {
-        message('Tilt permission was denied. You can still drag the badge.');
+    if(ready && !disabled){
+      remember(false);
+      sync();
+      return;
+    }
+    error='';
+    if(needsTap && !ready){
+      pending=true;
+      display();
+      try {
+        if(await sensor.requestPermission()!=='granted') {
+          error='Motion access is off. You can still drag the badge.';
+          return;
+        }
+      } catch {
+        error='Tilt is unavailable. You can still drag the badge.';
         return;
+      } finally {
+        pending=false;
+        sync();
       }
-      message('');
-      enabled=true;
-    } catch {
-      message('Tilt is unavailable. You can still drag the badge.');
-    } finally {sync()}
+    }
+    remember(true);
+    sync();
+    if(reading && !zero) watchForData();
   };
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    sync();
+  }).observe(host);
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
   sync();

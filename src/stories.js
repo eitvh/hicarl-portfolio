@@ -1,3 +1,4 @@
+import {detailsPanel,dismissDialog} from './disclosure.js';
 const stories = {
   search: {
     question:'How do you find a creator who talks about a topic without using its exact name?',
@@ -34,6 +35,7 @@ const stories = {
 const preview = document.querySelector('.preview');
 const devices = preview.querySelectorAll('button');
 const concept=document.querySelector('.concept');
+const conceptPanel=detailsPanel(concept,preview);
 const media=document.querySelector('.story-media');
 const largeCode=document.querySelector('#large-code');
 const expand=document.querySelector('.expand-code');
@@ -56,17 +58,18 @@ function setExpanded(active){
   expand.querySelector('path').setAttribute('d',active?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5');
 }
 expand.onclick=()=>{
-  if(largeCode.open) return largeCode.close();
+  if(largeCode.open) return dismissDialog(largeCode);
   largeCode.append(snippet);
   setExpanded(true);
   largeCode.showModal();
 };
+largeCode.addEventListener('cancel',e=>{e.preventDefault();dismissDialog(largeCode)});
 largeCode.addEventListener('close',()=>{
   marker.after(snippet);
   setExpanded(false);
   expand.focus({preventScroll:true});
 });
-largeCode.addEventListener('click',e=>{if(e.target===largeCode) largeCode.close()});
+largeCode.addEventListener('click',e=>{if(e.target===largeCode) dismissDialog(largeCode)});
 const copy=snippet.querySelector('.copy-code');
 const copyLabel=copy.querySelector('span');
 let resetCopy;
@@ -117,7 +120,7 @@ function showCode(key,source) {
 function showWebsite(project){
   const link=document.querySelector('.site-card');
   link.hidden=!project.url;
-  concept.open=false;
+  conceptPanel.show(false,true);
   concept.hidden=!project.screenshot;
   if(project.screenshot) concept.append(preview);
   else media.prepend(preview);

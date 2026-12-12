@@ -1,3 +1,4 @@
+import {detailsPanel,disclosure,dismissDialog} from './disclosure.js';
 import './style.css';
 import './polish.css';
 import './landing.css';
@@ -94,14 +95,15 @@ addEventListener('scroll', () => {
   document.documentElement.style.setProperty("--read",percent);
 }, { passive: true });
 const picker = document.querySelector('.picker');
+const filters = detailsPanel(picker,picker.querySelector('.options'));
 const grid = document.querySelector('.projects');
 const layouts = document.querySelectorAll('[data-layout]');
 document.addEventListener('click', event => {
-  if (!picker.contains(event.target)) picker.open = false;
+  if (!picker.contains(event.target)) filters.show(false);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && picker.open) {
-    picker.open = false;
+  if (event.key === 'Escape' && filters.isOpen()) {
+    filters.show(false);
     picker.querySelector('summary').focus();
   }
 });
@@ -139,7 +141,7 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
     item.setAttribute('aria-pressed', String(item === button));
   });
   picker.querySelector('summary span').textContent = button.textContent;
-  picker.open = false;
+  filters.show(false);
   picker.querySelector('summary').focus({preventScroll:true});
   grid.classList.add('filtering');
   clearTimeout(filterTimer);
@@ -151,13 +153,7 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
   }, paused ? 0 : 180);
 }));
 const dialog = document.querySelector('#project-dialog');
-let closeTimer;
-function closeDialog() {
-  if (!dialog.open || dialog.classList.contains('closing')) return;
-  if (paused) { dialog.close(); return; }
-  dialog.classList.add('closing');
-  closeTimer = setTimeout(() => { dialog.close(); dialog.classList.remove('closing'); }, 220);
-}
+const closeDialog=()=>dismissDialog(dialog);
 dialog.setAttribute('aria-labelledby', 'dialog-title');
 dialog.setAttribute('aria-describedby', 'dialog-description');
 document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => {
@@ -167,8 +163,7 @@ document.querySelectorAll('[data-project]').forEach(button => button.addEventLis
   document.querySelector('#dialog-description').textContent = project.description;
   document.querySelector('#dialog-engineering').textContent = project.engineering;
   document.querySelector('#dialog-tags').replaceChildren(...project.tags.map(tag => { const span = document.createElement('span'); span.textContent = tag; return span; }));
-  clearTimeout(closeTimer);
-  dialog.classList.remove('closing');
+  if(dialog.classList.contains('closing')) return;
   showStory(button.dataset.project, project);
   if(!dialog.open) dialog.showModal();
   else {
@@ -189,9 +184,10 @@ initGallery(() => paused);
 const company = document.querySelector('.company');
 const trigger = company.querySelector('button');
 const popup = company.querySelector('#company-info');
+const companyPanel=disclosure(popup);
 let pinned = false;
 function showCompany(open) {
-  popup.hidden = !open;
+  companyPanel.show(open);
   trigger.setAttribute('aria-expanded',String(open));
   if (!open) pinned = false;
   else {
@@ -221,7 +217,7 @@ document.addEventListener('pointerdown', e => {
   if(!company.contains(e.target)) showCompany(false);
 });
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape' && !popup.hidden) {
+  if(e.key==='Escape' && companyPanel.isOpen()) {
     if(company.contains(document.activeElement)) trigger.focus();
     showCompany(false);
   }

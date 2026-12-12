@@ -108,5 +108,22 @@ html:has(.motion-paused){scroll-behavior:auto}
 #motion-toggle {width:150px;justify-content:center}
 #motion-toggle i {width:12px;justify-content:center;flex-shrink:0}
 #about .bio-panel.reveal {transform:none;translate:none}
+/* Exit states for panels previously removed immediately on dismissal. */
+#effects-panel.leaving {animation:dismiss-settings .22s ease-in both}
+@keyframes dismiss-settings {
+  to {opacity:0;transform:perspective(550px) translateY(10px) rotateX(10deg) scale(.88)}
+}
+#company-info.leaving {animation:dismiss-company .19s ease-in both}
+@keyframes dismiss-company {
+  to {opacity:0;transform:perspective(550px) rotateX(-16deg) scale(.92)}
+}
+.picker .options.leaving {transform-origin:50% 0;animation:dismiss-filter .17s ease-in both}
+@keyframes dismiss-filter {to {opacity:0;transform:translateY(-5px) scale(.96)}}
+.concept[open] .preview.leaving {overflow:hidden;animation:dismiss-concept .24s ease-in-out both}
+@keyframes dismiss-concept {from {height:var(--expanded-height)} to {opacity:0;height:0;padding-block:0;margin-block:0}}
+@media(max-width:700px) {
+  .header nav {transform-origin:90% 0;transition:opacity .22s,transform .24s,visibility .24s}
+  .header nav:not(.open) {transform:translateY(-9px) scale(.965)}
+}
 
 

@@ -187,6 +187,12 @@
 #badge-tilt span {position:static;color:inherit;font:inherit;letter-spacing:normal}
 #badge-tilt[aria-pressed=true] {background:var(--ice);color:var(--bg)}
 #badge-tilt:disabled {opacity:.65;cursor:default}
-.tilt-status:not(:empty) {position:absolute;inset:auto 0 42px;background:var(--bg);border-radius:14px;text-align:center;padding:7px;z-index:4;font-size:14px}
+.lanyard:has(#badge-tilt:not([hidden])) {margin-bottom:68px}
+.tilt-status:not(:empty) {
+  position:absolute;top:calc(100% + 22px);left:50%;translate:-50% 0;
+  width:min(112%,290px);color:var(--soft);font-size:14px;line-height:1.45;text-align:center;
+  text-wrap:balance;transition:opacity .22s
+}
+.held .tilt-status {opacity:0}
 
 

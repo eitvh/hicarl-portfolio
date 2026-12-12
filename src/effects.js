@@ -1,3 +1,4 @@
+import {disclosure} from './disclosure.js';
 const root=document.documentElement;
 const modes=[
   ['tilt','Project cards','Classic','3D tilt'],
@@ -37,16 +38,17 @@ export function initEffects(paused,setPaused) {
     options.append(row);
   }
   render();
+  const settingsPanel=disclosure(panel);
   function open(show,focus=false) {
-    panel.hidden=!show;
+    settingsPanel.show(show);
     trigger.setAttribute('aria-expanded',String(show));
     if(focus) (show?power:trigger).focus({preventScroll:true});
   }
-  trigger.onclick=e=>open(panel.hidden,e.detail===0);
+  trigger.onclick=e=>open(!settingsPanel.isOpen(),e.detail===0);
   document.querySelector('#effects-close').onclick=()=>open(false,true);
   document.addEventListener('pointerdown',e=>{if(!settings.contains(e.target)) open(false)});
   document.addEventListener('focusin',e=>{if(!settings.contains(e.target)) open(false)});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden) open(false,true)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&settingsPanel.isOpen()) open(false,true)});
   power.onclick=()=>setPaused(!paused());
   document.querySelector('#effects-reset').onclick=()=>{
     saved=defaults();
