@@ -1,0 +1,147 @@
+/* Project gallery */
+.projects:not(.list-view) .project {padding:10px 10px 22px;border-radius:26px}
+.projects:not(.list-view) .cover {border-radius:18px;margin-bottom:6px}
+.projects:not(.list-view) .art-top {align-items:center;font:550 13px 'DM Sans',sans-serif}
+.projects:not(.list-view) .art-top>span {font-size:13px;color:#dce5ff}
+.projects:not(.list-view) .cover::before {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(ellipse at 50% 110%,transparent 0 32px,#ffffff10 33px,transparent 34px 62px);
+  mask-image:linear-gradient(transparent,#000)
+}
+.projects:not(.list-view) .project>.skills {border-top:1px solid var(--edge);padding-top:16px}
+.projects:not(.list-view) .project-info {margin-inline:12px}
+.projects:not(.list-view) .summary {margin-inline:12px;line-height:1.55}
+
+/* Project journal */
+#project-dialog,#large-code {
+  --edge:color-mix(in srgb,var(--ink) 15%,transparent);
+  --pane:color-mix(in srgb,var(--surface) 80%,transparent);
+  background:var(--bg);width:min(1060px,95vw);max-height:92dvh;
+  border-radius:28px;border:1px solid var(--edge);box-shadow:0 30px 110px #01061977;
+  scrollbar-color:var(--line) transparent
+}
+#project-dialog .story-bar {
+  gap:14px;justify-content:flex-start;padding:12px clamp(16px,3vw,36px);
+  background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(28px);
+  border-bottom:1px solid var(--edge);z-index:5
+}
+.story-bar strong,.journal-end,.editor-actions,.visit-action {display:flex;align-items:center;gap:9px}
+.story-bar strong {font-size:16px;letter-spacing:-.02em}
+.story-bar svg,.editor-actions svg,.visit-action svg {
+  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round
+}
+.story-bar svg {color:var(--ice);width:23px;height:23px}
+.journal-context {padding-left:14px;border-left:1px solid var(--edge);font-size:14px;color:var(--muted)}
+.story-bar .dialog-close {margin-left:auto;background:var(--surface-2);width:38px;height:38px;transition:rotate .25s}
+.story-bar .dialog-close:hover {rotate:12deg}
+.story {
+  padding:clamp(18px,4vw,48px);
+  background:radial-gradient(ellipse 68% 480px at 88% 0,#7f95f635,transparent),
+    radial-gradient(ellipse 58% 360px at 2% 8%,#936cfa21,transparent)
+}
+.story-intro,.story-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.23fr);gap:clamp(24px,4vw,48px);align-items:center}
+.story-lead,.story-media,.story-body>* {min-width:0}
+.story .eyebrow {font:550 14px 'IBM Plex Mono',monospace;color:var(--ice);letter-spacing:.015em}
+.story #dialog-title {font-size:clamp(36px,4.3vw,60px);letter-spacing:-.055em;text-wrap:balance;margin-block:16px}
+.story #dialog-description,.story #dialog-engineering {font-size:16px;line-height:1.7;color:var(--muted)}
+.story #dialog-tags {margin:20px 0 0;gap:7px}
+.story #dialog-tags span {padding:6px 11px;font:550 14px 'DM Sans',sans-serif;border-radius:20px;background:var(--pane);border-color:var(--edge)}
+.story .site-card {
+  display:flex;flex-direction:column-reverse;gap:12px;padding:9px;margin:0;
+  background:linear-gradient(135deg,#8cb9ff20,transparent),var(--pane);
+  border:1px solid var(--edge);border-radius:23px;box-shadow:inset 0 1px #ffffff30,0 16px 40px #05092422;
+  transition:translate .35s,box-shadow .35s
+}
+.story .site-card:hover {translate:0 -3px;box-shadow:0 20px 56px #22246438}
+.site-card .site-shot {border-radius:15px;border:1px solid var(--edge)}
+.story .site-info {display:flex;gap:10px;padding:3px 5px 6px}
+.story .site-info>svg {display:none}
+.story .site-info strong {font-size:15px}
+.story .site-info small {font-size:13px;color:var(--muted)}
+.story .visit-action {
+  padding:12px 15px;border-radius:13px;gap:9px;flex-shrink:0;
+  background:linear-gradient(120deg,#c2adff,#9bceff);color:#151e39;
+  border:0;box-shadow:inset 0 1px 1px #fff8,0 4px 18px #6544a828
+}
+[data-theme=light] .visit-action {background:linear-gradient(120deg,#5838ad,#305ca6);color:white}
+.story .visit-action svg {width:17px;height:17px;color:inherit}
+.story .site-card:hover .visit-action {filter:brightness(1.08)}
+.story .preview {margin:0;box-shadow:inset 0 1px #ffffff38,0 14px 32px #0001;border-radius:22px}
+.story .preview+.site-card {margin-top:14px}
+.story .screen {padding:14px}
+.story .screen strong {margin:12px 0;padding:12px;font-size:22px}
+.story .screen span {padding:10px}
+.story-body {margin:36px 0;border-block:1px solid var(--edge);padding-block:30px}
+.story-body h3 {margin:0 0 10px;letter-spacing:-.04em}
+.story-body blockquote {margin:0;padding:0;border:0;text-wrap:balance;font-size:clamp(21px,2.1vw,29px);letter-spacing:-.03em}
+.story-body blockquote::before {content:'“';display:block;color:var(--accent);font:76px/.62 Georgia,serif}
+.concept {border:1px solid var(--edge);background:var(--pane);border-radius:18px;margin-bottom:24px}
+.concept summary {cursor:pointer;display:flex;align-items:center;padding:18px;gap:12px;font-weight:650;list-style:none}
+.concept summary::-webkit-details-marker {display:none}
+.concept summary span {margin-left:auto;color:var(--muted);font-size:14px;font-weight:500}
+.concept summary::after {content:'';width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;rotate:45deg;transition:rotate .3s}
+.concept[open] summary::after {rotate:225deg}
+.concept[open] .preview {margin:0 8px 8px;animation:enter .32s both}
+
+/* Shared window and expanded editor */
+#large-code {padding:0;border-radius:20px;width:min(1140px,96vw)}
+#large-code::backdrop {backdrop-filter:blur(16px)}
+.snippet {
+  margin:0;background:linear-gradient(125deg,#8dbaff1c,#9f79f31a),var(--surface);
+  border-radius:20px;border:1px solid var(--edge);box-shadow:0 18px 48px #09092717,inset 0 1px #fff3
+}
+.editor-bar {padding:10px 16px;border:0}
+.filename {font:600 14px 'DM Sans',sans-serif;color:var(--muted)}
+.editor-actions {gap:6px;justify-self:end}
+.editor-actions button {
+  background:var(--pane);border:1px solid var(--edge);display:inline-flex;align-items:center;justify-content:center;
+  border-radius:10px;min-height:36px;padding:8px 11px;transition:background .2s
+}
+.editor-actions .expand-code {padding:8px}
+.editor-actions svg {width:16px;height:16px}
+.editor-actions button:is(:hover,:focus-visible) {background:var(--ink);color:var(--bg)}
+.editor-tab {display:flex;align-items:center;gap:9px;padding:9px 17px;width:fit-content;margin-left:12px;border-radius:10px 10px 0 0;box-shadow:inset 0 2px var(--accent)}
+.editor-tab strong {font:500 14px 'IBM Plex Mono',monospace}
+.editor-tab span {font:bold 11px monospace;background:#ffdc78;color:#302330;padding:3px;border-radius:4px}
+.editor-tab,.snippet pre {background:color-mix(in srgb,var(--bg) 95%,var(--accent))}
+.snippet pre {margin:0;padding:22px 0;font:500 15px/1.85 'IBM Plex Mono',Consolas,monospace;white-space:normal;color:var(--ink)}
+.snippet code {display:block;font:inherit}
+.snippet .code-line {min-height:1.85em}
+.editor-status {padding:10px 18px}
+#large-code .snippet pre {font-size:clamp(15px,1.5vw,20px);min-height:55dvh;max-height:66dvh;overflow:auto}
+.journal-end {justify-content:space-between;margin-top:34px;gap:20px}
+.journal-end button {background:transparent;padding:10px 0;margin:0;transition:color .2s}
+.journal-end button:hover {color:var(--ice)}
+.journal-end .dialog-done {font-size:15px;border-bottom:1px solid var(--accent);white-space:nowrap}
+.next-project {display:grid;gap:5px;text-align:right}
+.next-project small {font-size:14px;color:var(--muted)}
+.next-project strong {font:600 clamp(18px,2vw,24px)/1.2 'Space Grotesk',sans-serif;letter-spacing:-.035em}
+
+@media(max-width:850px){
+  .story-intro,.story-body {grid-template-columns:1fr}
+  .story-body {gap:24px;margin-block:26px;padding-block:24px}
+  .story .preview {padding:14px}
+}
+@media(max-width:550px){
+  #project-dialog {border-radius:21px}
+  #project-dialog .story-bar {padding:10px 16px;gap:9px}
+  .journal-context {display:none}
+  .story .site-info {display:grid;grid-template-columns:1fr;padding:4px}
+  .story .visit-action {width:100%}
+  .story .preview {padding:12px 6px}
+  .story .devices button {font-size:13px;padding:8px}
+  .story .screen {padding:9px}
+  .concept summary {font-size:15px}
+  .concept summary::after {margin-left:auto}
+  .concept summary span,.filename {display:none}
+  .editor-bar {grid-template-columns:1fr auto;gap:6px;padding:10px}
+  .editor-actions button {font-size:13px;padding:8px;gap:5px}
+  .editor-actions svg {display:block}
+  .snippet pre {font-size:13px}
+  .story .site-info strong {overflow-wrap:anywhere}
+  .story .site-info small {font-size:13px}
+  .story .site-card {padding:6px}
+  .story-body blockquote {font-size:21px}
+}
+

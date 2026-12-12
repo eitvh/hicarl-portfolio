@@ -1,0 +1,112 @@
+#silk {position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+#effects {position:fixed;z-index:45;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+#effects-trigger,#effects-panel {
+  color:var(--ink);border:1px solid var(--edge);backdrop-filter:blur(24px) saturate(150%);
+  background:linear-gradient(130deg,#a8beff30,transparent),color-mix(in srgb,var(--bg) 89%,transparent);
+  box-shadow:0 16px 46px #080c3038,inset 0 1px #ffffff50
+}
+#effects-trigger {display:grid;place-items:center;width:46px;height:46px;border-radius:50%;transition:scale .25s,rotate .4s}
+#effects-trigger svg {width:23px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}
+#effects-trigger:hover {scale:1.08}
+#effects-trigger[aria-expanded=true] {rotate:90deg;border-color:var(--ice)}
+#effects-panel {position:absolute;right:0;bottom:58px;width:min(358px,calc(100vw - 30px));border-radius:26px;padding:20px;max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;transform-origin:95% 100%;animation:unfold .32s cubic-bezier(.2,.8,.3,1.1)}
+@keyframes unfold {from{opacity:0;transform:perspective(550px) rotateX(12deg) scale(.88)}}
+.effects-heading,#effects-power,#effect-options>div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.effects-heading h2 {font-size:23px;letter-spacing:-.04em}
+#effects-close {background:#8996d925;border-radius:50%;width:34px;height:34px;font-size:22px}
+#effects-power {background:none;border-bottom:1px solid var(--edge);width:100%;padding:17px 0;font-weight:600}
+#effects-power span {display:block;width:45px;border-radius:20px;background:#949bc055;padding:4px;transition:background .25s}
+#effects-power span::before {content:'';display:block;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:translate .25s}
+#effects-power[aria-checked=true] span {background:var(--accent)}
+#effects-power[aria-checked=true] span::before {translate:19px;color:var(--bg);background:currentColor}
+#effect-options {padding:6px 0 14px;border-bottom:1px solid var(--edge)}
+#effect-options>div {margin-top:10px;font-size:15px;font-weight:550}
+#effect-options [role=group] {display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge);padding:3px;border-radius:22px;background:#737fca18;width:57%}
+#effect-options button {font-size:14px;border-radius:24px;min-height:34px;padding:3px;background:none;transition:background .25s}
+#effect-options button:hover,#effects-close:hover {background:#879def35}
+#effect-options [aria-pressed=true] {background:var(--ink);color:var(--bg)}
+#effects-reset {background:none;color:var(--ice);padding:12px 0 0;font-size:15px;font-weight:600}
+#effects-reset:hover {text-decoration:underline}
+@media(max-width:400px){
+  #effects-panel {padding:14px}
+  #effect-options>div {font-size:14px}
+  #effect-options button {font-size:13px}
+  #effects-trigger {width:41px;height:41px}
+}
+footer {padding-right:max(6%,74px)}
+[data-tilt=on] body:not(.motion-paused) .projects .project {
+  transform:perspective(1050px) var(--tilt,rotateX(0deg));position:relative;isolation:isolate;
+  transition:scale .35s,box-shadow .35s,border-color .35s,opacity .45s
+}
+[data-tilt=on] body:not(.motion-paused) .project::after {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .32s;
+  background:radial-gradient(ellipse at var(--spot,50% 0%),#c9edff45,transparent 58%)
+}
+@media(hover:hover){
+  [data-tilt=on] body:not(.motion-paused) .projects .project:hover {scale:1.035;z-index:2;box-shadow:0 26px 60px #090f334d,inset 0 1px #fff7;border-color:var(--ice)}
+  [data-tilt=on] body:not(.motion-paused) .project:hover::after {opacity:1}
+}
+.header .wordmark [data-model] {container-type:inline-size;position:relative;aspect-ratio:3.1}
+.header .wordmark canvas {filter:none}
+[data-dock=on] .header .wordmark canvas,.liquid-type {display:none}
+[data-dock=on] .liquid-type {
+  display:flex;position:relative;align-items:center;justify-content:center;height:100%;
+  font:700 31cqw/1 'Space Grotesk',sans-serif;letter-spacing:-.068em;
+  isolation:isolate
+}
+.liquid-type span:last-child {color:var(--accent)}
+.liquid-type::before {
+  content:"";position:absolute;left:var(--cx,50%);width:30%;aspect-ratio:1;
+  translate:-50% 0;scale:var(--stretch,1) 1;border-radius:50%;z-index:-1;
+  background:linear-gradient(120deg,#5aaeff99,#8864fe99);opacity:var(--strength,0)
+}
+@keyframes bio-fade {0%,100% {opacity:.38} 18%,82% {opacity:1}}
+@keyframes panel-passage {
+  0% {opacity:.22;translate:0 46px}
+  19%,81% {opacity:1;translate:0 0}
+  100% {opacity:.26;translate:0 -36px}
+}
+@keyframes sky-passage {
+  0% {opacity:.25;translate:0 -10%;scale:1.16}
+  48% {opacity:1;translate:0 0;scale:1}
+  100% {opacity:.3;translate:0 10%;scale:1.12}
+}
+@keyframes horizon {
+  from {translate:0 -6%;opacity:.2}
+  45%,55% {translate:0 0;opacity:1}
+  to {translate:0 9%;opacity:.3}
+}
+@keyframes hero-depart {
+  from {opacity:1;translate:0 0}
+  to {opacity:.05;translate:0 -5vh}
+}
+@supports (animation-timeline:view()) {
+  [data-scroll-fx=on] body:not(.motion-paused) :is(.reveal:not(.timeline-column,.bio-panel),.timeline-heading,.record,.contact-bottom) {
+    animation:panel-passage linear both;animation-timeline:view();
+  }
+  [data-scroll-fx=on] body:not(.motion-paused) .bio-panel {animation:bio-fade linear both;animation-timeline:view()}
+  [data-scroll-fx=on] body:not(.motion-paused) .reveal {transform:none;opacity:1}
+  [data-scroll-fx=on] body:not(.motion-paused) :is(.section,.hero) {view-timeline-name:--passage}
+  [data-scroll-fx=on] body:not(.motion-paused) .section::before {
+    animation:mist 16s ease-in-out infinite alternate,sky-passage linear both;
+    animation-timeline:auto,--passage
+  }
+  [data-scroll-fx=on] body:not(.motion-paused) .section:is(.work,.journey,.contact)::after,
+  [data-scroll-fx=on] body:not(.motion-paused) .about>canvas {
+    animation:horizon linear both;animation-timeline:--passage
+  }
+  [data-scroll-fx=on] body:not(.motion-paused) .hero :is(#hero-title svg,.intro-row) {
+    animation:hero-depart linear both;animation-timeline:--passage;animation-range:exit 0% exit 100%
+  }
+}
+.motion-paused .reveal {opacity:1;transform:none}
+.motion-paused *,.motion-paused *::before,.motion-paused *::after {
+  animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important
+}
+html:has(.motion-paused){scroll-behavior:auto}
+/* The toggle and portrait keep their footprint in either motion state. */
+#motion-toggle {width:150px;justify-content:center}
+#motion-toggle i {width:12px;justify-content:center;flex-shrink:0}
+#about .bio-panel.reveal {transform:none;translate:none}
+
+

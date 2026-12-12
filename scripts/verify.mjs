@@ -1,0 +1,98 @@
+import { chromium, expect } from '@playwright/test';
+import assert from 'node:assert/strict';
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+try {
+  for (const [width, height] of [[1440, 1000], [1024, 768], [768, 1024], [700, 900], [390, 844], [320, 568], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('http://localhost:5174');
+    await page.locator('.moon canvas').waitFor();
+    await expect(page.locator('#hero-title')).toContainText('HAFIZ HAIQAL');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => document.querySelector('#about').compareDocumentPosition(document.querySelector('#work')) & Node.DOCUMENT_POSITION_FOLLOWING), 4);
+    assert.equal(await page.locator('.hero-description').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 15), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow at ${width}px`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByRole('switch')).toBeChecked();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Light theme overflow at ${width}px`);
+    await page.locator('#theme-toggle').click();
+    await page.locator('.picker summary').click();
+    await page.locator('[data-filter="industry"]').click();
+    await expect(page.locator('.project:not([hidden])')).toHaveCount(3);
+    await expect(page.locator('[data-project="subtitles"]')).toBeVisible();
+    await page.locator('.picker summary').click();
+    await page.locator('[data-filter="personal"]').click();
+    await expect(page.locator('.project:not([hidden])')).toHaveCount(1);
+    await page.locator('[data-project="portfolio"]').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-project="portfolio"] canvas')).toBeVisible();
+    await page.locator('.picker summary').click();
+    await page.locator('[data-filter="academic"]').click();
+    await expect(page.locator('.project:not([hidden])')).toHaveCount(2);
+    await page.locator('.picker summary').click();
+    await page.locator('[data-filter="all"]').click();
+    await expect(page.locator('.project:not([hidden])')).toHaveCount(6);
+    await page.locator('[data-layout="list"]').click();
+    await expect(page.locator('.projects')).toHaveClass(/list-view/);
+    await page.locator('[data-layout="grid"]').click();
+    await page.locator('[data-project="search"]').click();
+    assert.equal(await page.locator('#project-dialog').evaluate(el => el.open), true);
+    assert.equal(await page.locator('#dialog-title').textContent(), 'AI Topic Search');
+    await expect(page.locator('#project-dialog')).toHaveCSS('animation-name', 'dialogIn');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#project-dialog')).not.toBeVisible();
+    await expect(page.locator('[data-project="search"]')).toBeFocused();
+    await page.locator('[data-project="subtitles"]').click();
+    await page.locator('.dialog-close').click();
+    await expect(page.locator('#project-dialog')).not.toBeVisible();
+    assert.equal(await page.locator('.portrait-wrap img').evaluate(el => el.complete && el.naturalWidth > 0), true);
+    await expect(page.getByRole('heading', { name: 'Work experience', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Education', exact: true })).toHaveCount(1);
+    const record = page.locator('.record').last();
+    await record.locator('button').click();
+    await expect(record.locator('p')).toBeVisible();
+    await record.locator('button').click();
+    await expect(record.locator('.record-body')).toBeHidden();
+    await expect(page.locator('#effects-power')).toHaveAttribute('aria-checked','true');
+    await page.locator('#motion-toggle').click();
+    assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'true');
+    await expect(page.locator('#effects-power')).toHaveAttribute('aria-checked','false');
+    await page.locator('#motion-toggle').click();
+    if (width <= 700) {
+      await page.locator('.menu-toggle').click();
+      await page.locator('#navigation a[href="#about"]').click();
+      assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'), 'false');
+    }
+    console.log(`PASS ${width}×${height}: layout, 3D rendering, project dialog, motion controls${width <= 640 ? ', mobile navigation' : ''}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('#effects-power')).toHaveAttribute('aria-checked','true');
+  await page.evaluate(()=>localStorage.removeItem('hicarl-paused'));
+  await page.reload();
+  await page.locator('.moon canvas').waitFor();
+  assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'), 'true');
+  console.log('PASS reduced-motion preference');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('http://localhost:5174');
+  await page.locator('.moon canvas').waitFor();
+  await page.evaluate(() => { document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')); });
+  await page.screenshot({ path: 'test-results/desktop.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/hero.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: 'test-results/mobile.png', fullPage: true });
+  await page.locator('#theme-toggle').click();
+  await page.screenshot({ path: 'test-results/mobile-light.png', fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({ path: 'test-results/desktop-light.png', fullPage: true });
+  assert.deepEqual(errors, [], 'Browser runtime errors');
+  console.log('PASS no browser runtime errors');
+} finally {
+  await browser.close();
+}
