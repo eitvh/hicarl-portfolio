@@ -114,15 +114,10 @@
 #company-info a:hover {background:var(--ice)}
 #company-info a svg {width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:2}
 @keyframes pop-company {from{opacity:0;transform:perspective(550px) rotateX(-42deg) rotateY(14deg) scale(.88)}}
-.focus {display:grid;gap:14px;margin:22px 0;padding:18px 0;border-block:1px solid var(--edge)}
-.focus div {display:grid;grid-template-columns:110px 1fr;line-height:1.55;gap:6px}
-.focus dt {color:var(--ice);font-weight:650}
-.focus dd {color:var(--soft);margin:0}
 @media(max-width:980px){
   .byline {position:relative}
   .company {position:static}
   #company-info {left:0;width:min(100%,312px)}
-  .focus div {grid-template-columns:1fr}
 }
 .dimensional:not(.project),.project-open {
   position:relative;isolation:isolate;box-shadow:inset 0 1px 1px #fff5,inset 0 -3px 4px #08102e22,0 3px 0 #11193452,0 8px 20px #0e103125;

@@ -6,15 +6,15 @@ html:active-view-transition * {transition:none!important}
 html[data-theme=dark] .section {
   --sheet:#101b379e;--shine:#a9c7ff42;--soft:#e0eaff;
 }
-[data-theme=dark] :is(.bio-panel,.toolbox article,.project,.record,.credentials) {
+[data-theme=dark] :is(.bio-panel,.toolbox article,.project,.record) {
   background:linear-gradient(135deg,#374d795c,#15244370 48%,#35295f45),#0a132ec7;
   box-shadow:inset 0 1px #e7f4ff22,0 18px 48px #04081c40;
 }
-.bio-panel,.record,.credentials,.picker summary,.options button,.layouts button,.contact-bottom a,#more,.return {
+.bio-panel,.record,.picker summary,.options button,.layouts button,.contact-bottom a,#more,.return {
   transition:translate .3s,background-color .3s,border-color .3s,box-shadow .3s;
 }
 @media(hover:hover){
-  .section :is(.project,.record,.toolbox article,.bio-panel,.credentials):hover {
+  .section :is(.project,.record,.toolbox article,.bio-panel):hover {
     border-color:var(--ice);box-shadow:0 14px 45px #6f96ff30,inset 0 1px #ffffff35;
   }
   .section .record:hover,.contact-bottom a:hover,#more:hover,.return:hover {translate:0 -3px}
@@ -159,7 +159,9 @@ html[data-theme=dark] .section {
   .story th,.story td{padding:10px 4px;font-size:14px}
 }
 .section.contact {padding-block:clamp(85px,10vw,155px)}
+.section.contact>p {font-size:clamp(16px,1.45vw,22px);margin-bottom:12px;color:var(--soft)}
 .section.contact h2 {margin:0 auto 38px}
+.record-body p+p {border-top:0;padding-top:0}
 .contact .contact-bottom {gap:10px;width:fit-content;margin:auto;padding:7px;border-radius:38px;border:1px solid var(--edge);background:var(--sheet);backdrop-filter:blur(16px)}
 .contact .contact-bottom a:not(.primary) {display:flex;align-items:center;gap:9px;justify-content:center;min-height:48px;background:transparent;border:0;border-radius:30px;padding:10px 20px;text-decoration:none;font-weight:550}
 .contact .contact-bottom a:first-child {background:var(--ink);color:var(--bg)}
@@ -176,6 +178,18 @@ footer .return {justify-self:end;display:flex;align-items:center;gap:14px;font-s
   .contact .contact-bottom {gap:0;padding:4px}
   .contact .contact-bottom a:not(.primary){font-size:14px;padding:9px 12px}
   .contact-bottom svg,.contact-bottom b {display:none}
-  footer {grid-template-columns:1fr auto}
-  footer>span {grid-column:1/-1}
+}
+@media(max-width:700px){
+  footer {
+    grid-template-columns:1fr auto;
+    grid-template-areas:"brand top" "copyright top";
+    gap:4px 10px;
+    margin-top:0;
+    padding:18px 0 calc(18px + env(safe-area-inset-bottom)) max(5%,env(safe-area-inset-left));
+    letter-spacing:normal;
+  }
+  footer .wordmark {grid-area:brand;font-size:28px;line-height:1}
+  footer>span {grid-area:copyright;font-size:13px;line-height:16px}
+  footer .return {grid-area:top;gap:8px;white-space:nowrap;font-size:14px}
+  footer .return svg {width:44px;height:44px}
 }

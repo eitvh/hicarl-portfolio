@@ -26,7 +26,7 @@ With Google Chrome installed, start the development server on port 5174 (`npm ru
 
 ## Portfolio content
 
-The hicarl portfolio uses Hafiz Haiqal’s 2026 résumé. The portrait is an illustrated placeholder. Update the portrait source and alt text in index.html when a photo is available. The interactive lanyard in src/badge.js uses that same image for its printed face. Drag freely in either direction or focus the badge and use any arrow key.
+The hicarl portfolio uses Hafiz Haiqal’s 2026 résumé. The portrait in index.html and the interactive lanyard in src/badge.js share the square headshot in public/hafiz.jpg. Drag freely in either direction or focus the badge and use any arrow key.
 
 - index.html contains the profile, career history, education and contact links.
 - src/projects.js holds project descriptions, dates, technologies, artwork and optional links. The artwork is illustrative.

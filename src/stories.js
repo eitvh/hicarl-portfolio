@@ -154,7 +154,7 @@ export function showStory(key, project) {
   article.querySelector('blockquote').textContent = story.question;
   showCode(key,story.code);
   showWebsite(project);
-  journal.querySelector('.journal-context').textContent={industry:'Industry',academic:'University',personal:'Personal'}[project.category];
+  journal.querySelector('.journal-context').textContent={industry:'Industry · Cloudbreakr',academic:'University · UKM',personal:'Personal'}[project.category];
   const cards=[...document.querySelectorAll('.project:not([hidden])')];
   const following=cards[(cards.findIndex(card=>card.dataset.project===key)+1)%cards.length];
   next.hidden=cards.length<2;

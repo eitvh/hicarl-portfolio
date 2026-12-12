@@ -1,12 +1,6 @@
 import {detailsPanel,disclosure,dismissDialog} from './disclosure.js';
-import './style.css';
-import './polish.css';
-import './landing.css';
-import './sections.css';
-import './details.css';
-import './profile.css';
-import './effects.css';
-import './journal.css';
+import {initSocialPreviews} from './social.js';
+initSocialPreviews();
 import {initEffects, changeTheme} from './effects.js';
 import { initAmbient } from './ambient.js';
 import { showStory } from './stories.js';
@@ -154,10 +148,18 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
 }));
 const dialog = document.querySelector('#project-dialog');
 const closeDialog=()=>dismissDialog(dialog);
+const journalBar=dialog.querySelector('.story-bar');
+function updateJournalProgress(){
+  const range=dialog.scrollHeight-dialog.clientHeight;
+  journalBar.style.setProperty('--progress',range>0?Math.min(1,Math.max(0,dialog.scrollTop/range)):0);
+}
+dialog.addEventListener('scroll',updateJournalProgress,{passive:true});
+new ResizeObserver(updateJournalProgress).observe(dialog.querySelector('.story'));
 dialog.setAttribute('aria-labelledby', 'dialog-title');
 dialog.setAttribute('aria-describedby', 'dialog-description');
 document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => {
   const project = projects[button.dataset.project];
+  journalBar.querySelector('strong').textContent=project.title;
   dialog.querySelector('.eyebrow').textContent = project.date;
   document.querySelector('#dialog-title').textContent = project.title;
   document.querySelector('#dialog-description').textContent = project.description;
@@ -167,10 +169,11 @@ document.querySelectorAll('[data-project]').forEach(button => button.addEventLis
   showStory(button.dataset.project, project);
   if(!dialog.open) dialog.showModal();
   else {
-    dialog.querySelector('.dialog-close').focus({preventScroll:true});
+    journalBar.focus({preventScroll:true});
     if(!paused) dialog.querySelector('.story').animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:320});
   }
   dialog.scrollTop = 0;
+  updateJournalProgress();
   document.body.style.overflow = 'hidden';
 }));
 dialog.addEventListener('close', () => { document.body.style.overflow = ''; dialog.classList.remove('closing'); });

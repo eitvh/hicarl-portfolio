@@ -34,6 +34,12 @@
   #effects-trigger {width:41px;height:41px}
 }
 footer {padding-right:max(6%,74px)}
+@media(max-width:700px){
+  /* Align the fixed settings control with Back to top at the end of the page. */
+  #effects {bottom:calc(20px + env(safe-area-inset-bottom))}
+  #effects-trigger {width:44px;height:44px}
+  footer {padding-right:calc(max(14px,env(safe-area-inset-right)) + 54px)}
+}
 [data-tilt=on] body:not(.motion-paused) .projects .project {
   transform:perspective(1050px) var(--tilt,rotateX(0deg));position:relative;isolation:isolate;
   transition:scale .35s,box-shadow .35s,border-color .35s,opacity .45s

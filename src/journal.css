@@ -21,20 +21,35 @@
   scrollbar-color:var(--line) transparent
 }
 #project-dialog .story-bar {
-  gap:14px;justify-content:flex-start;padding:12px clamp(16px,3vw,36px);
-  background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(28px);
-  border-bottom:1px solid var(--edge);z-index:5
+  gap:13px;justify-content:flex-start;padding:14px clamp(16px,3vw,32px);
+  background:linear-gradient(110deg,#899fff1a,transparent 60%),color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(28px) saturate(150%);border-bottom:1px solid var(--edge);z-index:5;outline:none
 }
-.story-bar strong,.journal-end,.editor-actions,.visit-action {display:flex;align-items:center;gap:9px}
-.story-bar strong {font-size:16px;letter-spacing:-.02em}
+.story-bar::after {
+  content:'';position:absolute;inset:auto 0 -1px;height:2px;transform-origin:left;
+  transform:scaleX(var(--progress,0));background:linear-gradient(90deg,var(--accent),var(--ice))
+}
+.journal-icon,.story-bar .dialog-close {display:grid;place-items:center;flex:none;padding:0;border-radius:14px;width:44px;height:44px}
+.journal-icon {color:#232149;background:linear-gradient(140deg,#c2b2ff,#96d6ff);box-shadow:inset 0 1px 2px #fffa,0 4px 14px #8390f528}
+.journal-label {display:grid;gap:2px;min-width:0;line-height:1.25}
+.journal-label span {font-size:13px;font-weight:500;color:var(--muted)}
+.journal-label strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:650 18px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.journal-end,.editor-actions,.visit-action {display:flex;align-items:center;gap:9px}
 .story-bar svg,.editor-actions svg,.visit-action svg {
   width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round
 }
-.story-bar svg {color:var(--ice);width:23px;height:23px}
-.journal-context {padding-left:14px;border-left:1px solid var(--edge);font-size:14px;color:var(--muted)}
-.story-bar .dialog-close {margin-left:auto;background:var(--surface-2);width:38px;height:38px;transition:rotate .25s}
-.story-bar .dialog-close:hover {rotate:12deg}
+.story-bar svg {width:23px;height:23px}
+.journal-context {margin-left:auto;padding:7px 13px;border-radius:22px;background:var(--pane);border:1px solid var(--edge);font-size:14px;white-space:nowrap}
+.story-bar .dialog-close {
+  position:static;background:linear-gradient(135deg,#99a8e821,#a5bcff0a),var(--pane);
+  border:1px solid var(--edge);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff1a;transition:background .23s,scale .23s
+}
+.story-bar .dialog-close svg {transition:rotate .3s cubic-bezier(.25,.65,.3,1.2)}
+.story-bar .dialog-close:hover {background:var(--ink);color:var(--bg)}
+.story-bar .dialog-close:hover svg {rotate:90deg}
+.story-bar .dialog-close:active {scale:.91}
+.story-bar .dialog-close:focus-visible {outline:2px solid var(--ice);outline-offset:2px}
 .story {
   padding:clamp(18px,4vw,48px);
   background:radial-gradient(ellipse 68% 480px at 88% 0,#7f95f635,transparent),
@@ -127,6 +142,9 @@
   #project-dialog {border-radius:21px}
   #project-dialog .story-bar {padding:10px 16px;gap:9px}
   .journal-context {display:none}
+  .story-bar .dialog-close {margin-left:auto}
+  .journal-icon {width:36px;height:36px;border-radius:11px}
+  .journal-label strong {font-size:16px;white-space:normal;overflow-wrap:anywhere}
   .story .site-info {display:grid;grid-template-columns:1fr;padding:4px}
   .story .visit-action {width:100%}
   .story .preview {padding:12px 6px}
@@ -144,4 +162,30 @@
   .story .site-card {padding:6px}
   .story-body blockquote {font-size:21px}
 }
+/* A single preview floats outside the clipped hero and contact backgrounds. */
+#social-preview {
+  --edge:color-mix(in srgb,var(--ink) 14%,transparent);
+  position:fixed;z-index:42;width:min(390px,calc(100vw - 20px));padding:8px;border-radius:22px;
+  border:1px solid var(--edge);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(135deg,#93b5ff22,transparent),var(--surface);
+  box-shadow:0 18px 55px #030b3045,inset 0 1px #fff3;
+  transform-origin:50% 0;animation:social-in .27s cubic-bezier(.18,.72,.25,1.08)
+}
+#social-preview.above {transform-origin:50% 100%}
+#social-preview.leaving {animation:dismiss-social .17s ease-in both}
+@keyframes social-in {from{opacity:0;transform:perspective(650px) rotateX(-10deg) scale(.9)}}
+@keyframes dismiss-social {to{opacity:0;transform:scale(.93)}}
+.profile-snapshot {overflow:hidden;border-radius:15px;background:var(--bg);border:1px solid var(--edge)}
+.profile-snapshot img {display:block;width:100%;height:auto}
+[data-network=linkedin] .profile-snapshot>img,[data-network=github] .linkedin-card {display:none}
+.linkedin-card {display:grid;padding:0 18px 16px;gap:5px;font-size:15px}
+.linkedin-banner {margin:0 -18px;aspect-ratio:4;background:white url('/linkedin-cover.svg') center/cover}
+.linkedin-photo {position:relative;border-radius:50%;overflow:hidden;width:88px;border:3px solid var(--bg);margin:-56px 0 4px;background:var(--bg)}
+.linkedin-photo svg {position:absolute;inset:0;width:100%;height:100%}
+.linkedin-card strong {font:650 23px 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.linkedin-card small {font-size:14px;color:var(--muted)}
+#social-preview a {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 4px 2px 8px;font-size:14px}
+#social-preview a strong {border-radius:22px;padding:10px 14px;background:var(--ink);color:var(--bg);font-weight:600;transition:background .25s}
+#social-preview a:hover strong {background:var(--ice)}
+
 
