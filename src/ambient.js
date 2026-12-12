@@ -82,9 +82,11 @@ export function initAmbient() {
     if (muted) sync(); else start();
   };
   function unlock(e) {
-    if (!muted && !button.contains(e.target) && audio?.state === 'suspended') start();
+    if (!muted && !button.contains(e.target) && audio?.state !== 'running') start();
   }
-  document.addEventListener('click',unlock);
-  document.addEventListener('keydown',unlock);
+  // A drag may never fire a click. Touch activation can arrive on release.
+  for (const event of ['pointerdown','pointerup','touchend','keydown','click']) {
+    document.addEventListener(event,unlock,{capture:true,passive:true});
+  }
   if (!muted) start();
 }

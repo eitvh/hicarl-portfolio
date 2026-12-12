@@ -181,7 +181,6 @@
 .linkedin-card {display:grid;padding:0 18px 16px;gap:5px;font-size:15px}
 .linkedin-banner {margin:0 -18px;aspect-ratio:4;background:white url('/linkedin-cover.svg') center/cover}
 .linkedin-photo {position:relative;border-radius:50%;overflow:hidden;width:88px;border:3px solid var(--bg);margin:-56px 0 4px;background:var(--bg)}
-.linkedin-photo svg {position:absolute;inset:0;width:100%;height:100%}
 .linkedin-card strong {font:650 23px 'Space Grotesk',sans-serif;letter-spacing:-.04em}
 .linkedin-card small {font-size:14px;color:var(--muted)}
 #social-preview a {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 4px 2px 8px;font-size:14px}
