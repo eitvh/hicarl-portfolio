@@ -119,7 +119,9 @@ function displayProjects(animate=false) {
       {duration:360,delay:shown.indexOf(card)*35,easing:'ease-out',fill:'backwards'});
   }
   more.hidden = matches.length <= limit;
-  document.querySelector('.project-count').textContent = shown.length + (more.hidden ? '' : ' of ' + matches.length) + (matches.length === 1 ? ' project' : ' projects');
+  const count = document.querySelector('.project-count');
+  count.firstChild.textContent = more.hidden ? String(matches.length) : `${shown.length} of ${matches.length}`;
+  count.querySelector('span').textContent = matches.length === 1 ? ' project' : ' projects';
 }
 displayProjects();
 more.onclick = () => {

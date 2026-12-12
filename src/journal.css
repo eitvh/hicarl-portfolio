@@ -184,6 +184,16 @@
 .linkedin-card strong {font:650 23px 'Space Grotesk',sans-serif;letter-spacing:-.04em}
 .linkedin-card small {font-size:14px;color:var(--muted)}
 #social-preview a {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 4px 2px 8px;font-size:14px}
+#social-preview a span {display:flex;align-items:center;gap:8px;font-weight:600}
+#social-preview a span svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#social-preview[data-network=linkedin] a span::before {
+  content:"in" / "";background:#0a66c2;color:white;border-radius:4px;
+  width:21px;text-align:center;font:bold 16px/21px Arial,sans-serif
+}
+@media(max-width:350px){
+  #social-preview a {padding-inline:2px;font-size:13px}
+  #social-preview a strong {padding-inline:9px}
+}
 #social-preview a strong {border-radius:22px;padding:10px 14px;background:var(--ink);color:var(--bg);font-weight:600;transition:background .25s}
 #social-preview a:hover strong {background:var(--ice)}
 

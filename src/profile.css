@@ -160,20 +160,19 @@
   .hero-actions svg {width:16px}
 }
 .work .section-heading {padding-bottom:22px;border-bottom:1px solid var(--edge);margin-bottom:26px}
-.work-title {display:flex;align-items:center;gap:clamp(10px,1.5vw,24px);flex-wrap:wrap}
+.work-title {display:flex;align-items:flex-start;gap:clamp(7px,.7vw,12px);flex-wrap:wrap}
 .work-title h2 em {font:inherit;background:linear-gradient(110deg,var(--ice),var(--accent));color:transparent;background-clip:text}
 .work-title .project-count {
-  display:inline-flex;align-items:center;gap:8px;margin:0;padding:8px 13px;border:1px solid var(--edge);
-  border-radius:99px;background:var(--sheet);box-shadow:inset 0 1px #ffffff36;color:var(--ink);
-  font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap
+  margin:.28em 0 0;color:var(--soft);font-size:clamp(15px,1.45vw,22px);
+  font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap
 }
-.project-count::before {content:'';width:15px;height:15px;background:var(--ice);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 2 10 5-10 5L2 7Z M2 12l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.project-count::before {content:'('}
+.project-count::after {content:')'}
+.project-count span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:540px){
   .work-title h2 {font-size:clamp(28px,8.9vw,42px)}
-  .work-title .project-count {font-size:13px;padding:6px 10px;gap:5px}
   .section.work .section-heading {gap:16px;padding-bottom:16px}
 }
-@media(max-width:360px){.project-count::before {display:none}}
 .badge-controls:has(#badge-tilt:not([hidden])) {gap:6px}
 .badge-controls:has(#badge-tilt:not([hidden])) small {display:none}
 .badge-controls:has(#badge-tilt:not([hidden])) button {white-space:nowrap;padding:9px 11px;min-height:42px}

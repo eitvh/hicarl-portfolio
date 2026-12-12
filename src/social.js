@@ -38,7 +38,13 @@ export function initSocialPreviews(){
     const github=link.hostname==='github.com';
     card.dataset.network=github?'github':'linkedin';
     action.href=link.href;
-    action.querySelector('span').textContent=github?'@eitvh':'/in/hafizhaiqall';
+    const handle=action.querySelector('span');
+    handle.textContent='@'+link.pathname.split('/').filter(Boolean).pop();
+    if(github) {
+      const icon=link.querySelector('svg').cloneNode(true);
+      icon.setAttribute('aria-hidden','true');
+      handle.prepend(icon);
+    }
     action.querySelector('strong').textContent=github?'View GitHub':'View LinkedIn';
     link.setAttribute('aria-expanded','true');
     panel.show(true);
