@@ -17,6 +17,9 @@ const themeButton = document.querySelector('#theme-toggle');
 
 function syncTheme() {
   const light = document.documentElement.dataset.theme === 'light';
+  const logo = light ? '/favicon.svg' : '/favicon-inverse.svg';
+  document.querySelector('.header .wordmark img').src = logo;
+  document.querySelector('link[rel="icon"]').href = logo;
   themeButton.setAttribute('aria-checked', String(light));
   themeButton.title = light ? 'Switch to dark mode' : 'Switch to light mode';
   document.querySelector('meta[name="theme-color"]').content = light ? '#f5f7fb' : '#0c111b';
